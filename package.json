@@ -1,0 +1,17 @@
+{
+  "name": "universe-scarcorp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interactive procedural galaxy creator by SCAR CORP",
+  "type": "module",
+  "author": "SCAR CORP",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/engine.test.mjs"
+  }
+}

@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.svg text eol=lf
+# Preserve the published byte representation of this stylesheet.
+src/assets/universe.css -text

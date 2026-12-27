@@ -1,0 +1,33 @@
+/* Universe Campo • recomendações com o mesmo painel translúcido. */
+#view-shape .gr-box,#view-shape .gr-card{border-top:1px solid var(--line,#b6dcf521);padding:10px 0 9px}
+#view-shape .gr-head{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#view-shape .gr-head strong{font-size:12px;line-height:1.25;color:#edf6ff;font-weight:540}
+#view-shape .gr-head span{font-size:10px;line-height:1.35;color:#add4ed;font-variant-numeric:tabular-nums}
+#view-shape .gr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#view-shape .gr-note,#view-shape .gr-card p{font-size:11px;color:#aec4d9;line-height:1.45;margin:5px 0 8px}
+#view-shape .gr-note{font-size:10.5px}
+#view-shape .gr-choice{
+ display:flex;align-items:center;gap:6px;min-height:39px;border-radius:6px;text-align:left;
+ padding:5px 6px;color:#cdddea;background:#bce1ff06;border:1px solid #bce1ff1a;
+}
+#view-shape .gr-choice svg{flex:none;width:22px;height:22px;color:#8eb8d8;stroke-width:1.2;fill:none}
+#view-shape .gr-choice:hover{background:#a7d6fa0e;border-color:#c7e8ff3d}
+#view-shape .gr-choice[aria-pressed=true]{
+ color:#f7fbff;background:linear-gradient(150deg,#b7e4ff20,#76b8dd0f);
+ border-color:#b5e4ff50;box-shadow:inset 0 1px #dcf2ff12;
+}
+#view-shape .gr-choice[aria-pressed=true] svg{color:#d0f2ff}
+#view-shape .gr-name{display:block;min-width:0;overflow-wrap:anywhere}
+#view-shape .gr-name strong,#view-shape .gr-name small{display:block;line-height:1.3}
+#view-shape .gr-name strong{font-size:10.5px;font-weight:510}
+#view-shape .gr-name small{font-size:9.5px;font-weight:400;color:#a6bdd3}
+#view-shape .gr-card .gr-geo,#view-shape .gr-card .gr-family{margin:2px 0;font-size:10.5px;color:#bdd9ef;font-variant-numeric:tabular-nums}
+#view-shape .gr-card .gr-family{margin-top:6px;color:#e5effa}
+#view-shape .gr-detail summary{cursor:pointer;font-size:11px;color:#cce5f7;padding:3px 0}
+#view-shape .gr-links{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#view-shape .gr-links a{color:#bfdefb;text-decoration:underline;text-underline-offset:2px;font-size:10.5px;line-height:1.45;padding:2px 0}
+#view-shape .gr-links a:focus-visible{outline:2px solid #82d7ed;outline-offset:2px}
+@media(min-width:1650px){#view-shape .gr-name strong{font-size:11px}#view-shape .gr-name small{font-size:10px}#view-shape .gr-choice{min-height:43px}}
+@media(max-width:1100px){#view-shape .gr-choice{gap:4px;padding:4px}#view-shape .gr-choice svg{width:19px;height:19px}}
+@media(max-width:650px){#view-shape .gr-choice{min-height:43px}}
+@media(max-width:305px){#view-shape .gr-grid{grid-template-columns:minmax(0,1fr)}}

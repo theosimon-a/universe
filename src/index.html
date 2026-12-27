@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020711">
+<title>Universe — SCAR CORP</title>
+<link rel="icon" href="assets/scar-atom.svg"><link rel="stylesheet" href="assets/universe.css"><link rel="stylesheet" href="assets/estudio.css">
+<script defer src="assets/orientation.js"></script><script defer src="assets/pintura.js"></script>
+<script defer src="assets/campo.js"></script><script defer src="assets/materia-gl.js"></script><script defer src="assets/motor.js"></script>
+<script defer src="assets/brush-echo.js"></script><script defer src="assets/estudio.js"></script><link rel="stylesheet" href="assets/galaxias.css"><script defer src="assets/galaxias.js"></script><script defer src="assets/universe.js"></script>
+<style>
+ #gravityControls{margin-top:14px;border-top:1px solid #b1d9ff20;padding-top:14px}
+ #gravityControls h4{font-size:13px;color:#e4f4ff;margin:0 0 5px;font-weight:540}
+ #gravityControls p{font-size:11px;color:#aac0d5;line-height:1.45;margin:0 0 12px}
+ #gravityRanges output{font-size:11px;color:#cce6fa;font-variant-numeric:tabular-nums}
+ #brushRanges .range{margin-bottom:1px}
+ #brushRanges .range-row{min-height:19px}
+ #brushRanges input[type=range]{height:17px}
+ #brushRanges .range:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+<div id="app" class="app">
+  <main id="viewport" class="viewport" aria-label="Prévia do universo">
+    <canvas id="galaxy" tabindex="0" role="application" aria-label="Prévia da galáxia. Setas para orbitar, mais e menos para aproximar."></canvas>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div id="brushCursor" aria-hidden="true" hidden>
+      <svg viewBox="0 0 100 100"><circle class="guide" cx="50" cy="50" r="48"/>
+      <circle class="charge" cx="50" cy="50" r="48" pathLength="100" transform="rotate(-90 50 50)"/></svg>
+    </div>
+    <div class="scene-copy app-chrome" aria-hidden="true"><span class="overline"><i class="live-dot"></i><span id="sceneKicker">CAMPO DE CRIAÇÃO</span></span><h1 id="sceneTitle">Standard</h1><p id="sceneHint">Arraste para pintar · Segure para formar um núcleo</p></div>
+    <div class="brush-dock app-chrome" id="brushDock" role="group" aria-label="Ferramentas da pintura">
+      <button type="button" id="paintTool" title="Pintar (B)" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9.3 13.4 18 4.3Q20 2.6 21 4.1t-1.4 3.1l-7.8 9.1M11.8 16.3C12 21 6.9 21.6 3 20c2.8-1.1 1.2-4.7 4.2-6.4 1.9-1.1 4.1.6 4.6 2.7Z"/></svg>Pintar</button>
+      <button type="button" id="orbitTool" title="Orbitar (O) ou arrastar com o botão direito" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.3"/><ellipse cx="12" cy="12" rx="11" ry="5.6" transform="rotate(-35 12 12)"/><path d="M14 4.8 17.8 3l-1.5 4"/></svg>Orbitar</button>
+      <span class="tool-divider"></span>
+      <button id="undoPaint" type="button" aria-label="Desfazer traço" title="Desfazer (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" transform="translate(0 -1)"/></svg></button>
+      <button id="redoPaint" type="button" aria-label="Refazer traço" title="Refazer (Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24"><path d="M16 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h3" transform="translate(0 -1)"/></svg></button>
+    </div>
+    <div id="failure" class="failure" hidden><p id="failureText" role="alert"></p><button id="retry" type="button" class="text-button">Reabrir prévia</button></div>
+    <button id="closeFocus" class="close-focus" hidden aria-label="Fechar prévia imersiva">Retornar <span aria-hidden="true">↗</span></button>
+  </main>
+  <header class="top app-chrome">
+    <div class="brand"><img src="assets/scar-atom.svg" alt=""><span>SCAR CORP</span><span class="brand-divider" aria-hidden="true"></span><strong>Universe</strong><span class="edition">CAMPO / 01</span></div>
+    <div class="top-actions"><input type="file" id="file" accept=".json,application/json" hidden><button id="open" class="text-button" type="button">Abrir <span>projeto</span></button><button id="focus" class="icon-button" type="button" aria-label="Ampliar prévia" title="Ampliar prévia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+  </header>
+  <div class="panel-wrap app-chrome" id="panelWrap">
+    <aside class="panel" aria-label="Controles do Universe">
+      <div class="panel-top"><div><span class="overline">ESTÚDIO</span><h2>Composição</h2></div><button id="reset" class="text-button" type="button" title="Restaurar composição; manter saída e modo">Restaurar</button></div>
+      <nav class="tabs" role="tablist" aria-label="Categorias de ajustes">
+        <button type="button" role="tab" id="tab-shape" aria-controls="view-shape" aria-selected="true" data-tab="shape"><span class="tab-point"></span>Criar</button>
+        <button type="button" role="tab" id="tab-matter" aria-controls="view-matter" aria-selected="false" data-tab="matter" tabindex="-1"><span class="tab-point"></span>Matéria</button>
+        <button type="button" role="tab" id="tab-space" aria-controls="view-space" aria-selected="false" data-tab="space" tabindex="-1"><span class="tab-point"></span>Fundo</button><button type="button" role="tab" id="tab-motion" aria-controls="view-motion" aria-selected="false" data-tab="motion" tabindex="-1"><span class="tab-point"></span>Câmera</button>
+        <button type="button" role="tab" id="tab-output" aria-controls="view-output" aria-selected="false" data-tab="output" tabindex="-1"><span class="tab-point"></span>Qualidade</button>
+      </nav>
+      <div class="panel-content" id="panelContent">
+        <section class="view" id="view-shape" role="tabpanel" aria-labelledby="tab-shape">
+          <button type="button" id="returnStandard" hidden><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Voltar ao Standard</span></button>
+          <button type="button" id="recommended" aria-expanded="false" aria-controls="type">
+           GALÁXIAS RECOMENDADAS<svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
+          </button>
+          <div id="type" class="types" role="group" aria-label="Galáxias recomendadas" hidden>
+            <button type="button" value="spiral"><span class="type-orbit"><span class="orbit-active" aria-hidden="true"></span><svg viewBox="0 0 40 32"><path d="M19 16c-5-5 6-10 11-6 9 7-2 19-14 17M21 16c5 5-6 10-11 6C1 15 12 3 24 5"/><circle cx="20" cy="16" r="2"/></svg></span><span>Espiral</span></button>
+            <button type="button" value="barred"><span class="type-orbit"><span class="orbit-active" aria-hidden="true"></span><svg viewBox="0 0 40 32"><path d="M12 20c-9-7 6-18 17-13M28 12c9 7-6 18-17 13M12 20l16-8"/><circle cx="20" cy="16" r="2"/></svg></span><span>Barrada</span></button>
+            <button type="button" value="elliptical"><span class="type-orbit"><span class="orbit-active" aria-hidden="true"></span><svg viewBox="0 0 40 32"><g transform="rotate(-24 20 16)"><ellipse cx="20" cy="16" rx="15" ry="9"/><ellipse cx="20" cy="16" rx="9" ry="5"/><circle cx="20" cy="16" r="2"/></g></svg></span><span>Elíptica</span></button>
+            <button type="button" value="irregular"><span class="type-orbit"><span class="orbit-active" aria-hidden="true"></span><svg viewBox="0 0 40 32"><path d="M8 14q0-6 7-5t9-3q7-2 7 5t3 7q0 6-9 4-2 7-8 3t-8-2q-7-3-1-9Z" stroke-dasharray="2 3"/><circle cx="14" cy="17" r="2"/><circle cx="23" cy="13" r="3"/></svg></span><span>Irregular</span></button>
+          </div>
+          <div id="brushPanel">
+            <div class="brush-heading"><h3>Matéria do pincel</h3><div id="nuclei" role="status"><span id="coreReadout">0 / 3 núcleos</span><span class="nuclei-lights" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+            <div id="brushes" role="group" aria-label="Matéria do pincel">
+              <button type="button" value="0" title="Estrelas e aglomerados luminosos"><svg viewBox="0 0 42 27"><path d="M19 1q1 11 10 12-9 1-10 12-1-11-10-12Q18 12 19 1Z"/><path d="M31 2v8m-4-4h8M8 17v5m-2.5-2.5h5"/><circle cx="32" cy="20" r="1.2"/></svg>Estrelas</button>
+              <button type="button" value="1" title="Gás difuso e nebulosas de emissão"><svg viewBox="0 0 42 27"><path d="M3 14Q11 3 22 10t17-3M4 19Q13 8 22 15t16-2M10 23Q16 17 21 20t11 1M12 5q5-3 11 0t9 0"/></svg>Gás</button>
+              <button type="button" value="2" title="Poeira quente e filamentos de absorção"><svg viewBox="0 0 42 27"><g fill="currentColor" stroke="none"><circle cx="9" cy="18" r="1"/><circle cx="14" cy="13" r="1.9"/><circle cx="18" cy="18" r="1.3"/><circle cx="20" cy="9" r="1"/><circle cx="25" cy="13" r="2.3"/><circle cx="32" cy="9" r="1.1"/><circle cx="29" cy="20" r="1.4"/><circle cx="25" cy="4" r=".9"/><circle cx="34" cy="16" r=".8"/><circle cx="13" cy="23" r=".9"/><circle cx="7" cy="8" r=".9"/></g></svg>Poeira</button>
+            </div>
+            <div id="brushRanges" class="range-list"></div>
+            <div class="depth-keys"><button type="button" data-z="-65">Fundo</button><button type="button" data-z="0">Centro</button><button type="button" data-z="65">Perto</button></div>
+            <p id="brushNote">O plano acompanha a vista. Segure no mesmo ponto para concentrar matéria.</p>
+          </div>
+          <div class="seed-block" id="presetSeed" hidden><div><label for="seed">Semente</label><small>O mesmo número recria a forma.</small></div><div class="seed-input"><input id="seed" type="text" inputmode="numeric" pattern="[0-9]{1,10}" maxlength="10" aria-label="Semente numérica"><button id="shuffle" class="round-button" type="button" aria-label="Gerar nova semente" title="Nova semente">↻</button></div></div>
+        <div id="rangesShape" class="range-list" hidden></div></section>
+        <section class="view" id="view-matter" role="tabpanel" aria-labelledby="tab-matter" hidden><div class="view-head"><span class="overline">02 / MATÉRIA</span><h3>Luz e matéria</h3><p>Componha cor, estrelas e volume.</p></div><div id="rangesMatter" class="range-list"></div>
+ <div id="gravityControls"><h4>Gravidade</h4><p>O núcleo herda a força do pincel. Ajuste a atração de cada um na ordem em que surgiu.</p><div id="gravityRanges" class="range-list"></div></div><details class="advanced"><summary>Estrutura de partículas</summary><div id="rangesParticles" class="range-list"></div></details></section>
+        <section class="view" id="view-space" role="tabpanel" aria-labelledby="tab-space" hidden><div class="view-head"><span class="overline">03 / FUNDO</span><h3>Espaço profundo</h3><p>Defina a distância e o que existe além da galáxia.</p></div><div id="rangesSpace" class="range-list"></div><details class="advanced"><summary>Variação espacial</summary><div id="rangesSpaceAdvanced" class="range-list"></div></details></section><section class="view" id="view-motion" role="tabpanel" aria-labelledby="tab-motion" hidden><div class="view-head"><span class="overline">04 / CÂMERA</span><h3>Perspectiva</h3><p>A orientação 3D também depende da ordem dos giros.</p></div><div id="rangesMotion" class="range-list"></div></section>
+        <section class="view" id="view-output" role="tabpanel" aria-labelledby="tab-output" hidden>
+          <div class="view-head"><span class="overline">05 / QUALIDADE</span><h3>Qualidade visual</h3><p>Escolha o perfil de qualidade da visualização.</p></div>
+          <div class="output-block" hidden><label class="section-label" for="format">Resolução</label><select id="format"><option value="auto">Monitor</option><option value="1280x720">Low · 1280 × 720</option><option value="1920x1080">Medium · 1920 × 1080</option><option value="2560x1440">High · 2560 × 1440</option><option value="3840x2160">Ultra · 3840 × 2160</option><option value="2560x1080">Ultrawide · 2560 × 1080</option><option value="3440x1440">Ultrawide · 3440 × 1440</option><option value="5120x1440">Ultrawide · 5120 × 1440</option><option value="manual">Personalizada</option></select><div class="dimensions" hidden><label>Largura<input id="width" type="number" min="256" max="8192"></label><label>Altura<input id="height" type="number" min="256" max="8192"></label></div><p id="formatError" role="alert" hidden></p></div>
+          <div class="output-block"><h4 class="section-label">Qualidade visual</h4><div id="quality" class="quality" role="group" aria-label="Qualidade visual"><button type="button" value="low">Low</button><button type="button" value="medium">Medium</button><button type="button" value="high">High</button><button type="button" value="ultra">Ultra</button></div></div>
+        </section>
+      </div>
+      <div class="panel-bottom"><span class="panel-mark" aria-hidden="true"></span><span>UMA EXPERIÊNCIA SCAR CORP</span></div>
+    </aside>
+  </div>
+  <div class="camera-tools app-chrome" role="group" aria-label="Ferramentas da câmera"><button id="cameraReset" class="cam-btn" type="button" title="Restaurar câmera" aria-label="Restaurar câmera"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"/><path id="orientationGlyph" d="M12 6l2.8 8-2.8-1.6-2.8 1.6Z" fill="currentColor" stroke="none"/></svg></button><span class="tool-divider"></span><button id="zoomOut" class="cam-btn" type="button" title="Afastar" aria-label="Afastar"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><span id="zoomReadout" aria-live="off">100%</span><button id="zoomIn" class="cam-btn" type="button" title="Aproximar" aria-label="Aproximar"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button></div><footer class="bottom app-chrome">
+    <div class="transport"><span id="motionHint" class="motion-hint" role="status" hidden>Preferência de movimento: prévia pausada.</span><span class="overline">PRÉVIA</span><div id="mode" class="mode" role="group" aria-label="Modo da prévia"><button type="button" value="static">Estático</button><button type="button" value="animated">Animado</button></div><button id="pause" class="pause-button" type="button" aria-label="Pausar animação" title="Pausar animação" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+    <div class="bottom-actions"><button id="panelToggle" class="text-button" type="button" aria-controls="panelWrap" aria-expanded="true">Ocultar ajustes</button><span id="pixels" class="size-readout" hidden></span></div>
+  </footer>
+  <div role="status" id="status" class="status" hidden></div>
+</div>
+</body></html>

@@ -1,0 +1,139 @@
+/* One inspector, one compact dock. Keep the same frosted surfaces and glass
+   edges as the approved R09.1/R10 shell. Do not put a blur over the scene. */
+:root{--instrument:#bfe8ff;--panel:302px}
+button svg{pointer-events:none}
+button[aria-pressed=true]{color:#f2fbff}
+.brush-dock{
+ position:absolute;top:178px;left:var(--edge);z-index:2;display:flex;align-items:center;gap:2px;
+ background:linear-gradient(141deg,#78b1e319,#0b17265c);border:1px solid #c3e5ff30;
+ box-shadow:inset 0 1px #ddf3ff10,0 5px 18px #02050a25;backdrop-filter:blur(5px);
+ border-radius:9px;padding:3px;
+}
+.brush-dock button,#returnStandard{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px;
+ padding:6px 9px;border:1px solid transparent;border-radius:6px;
+ color:#c2d6e7;font-size:11px;transition:background .18s,color .18s,border-color .18s;
+}
+.brush-dock [id$=Paint]{padding:6px;width:31px}
+.brush-dock .tool-divider{margin:0 3px;height:15px}
+.brush-dock svg,#returnStandard svg{width:16px;height:16px}
+.brush-dock button:enabled:hover,#returnStandard:hover,.depth-keys button:hover,#recommended:hover{color:white;background-color:#c9eaff0e}
+.brush-dock button[aria-pressed=true]{
+ background:linear-gradient(150deg,#b7e4ff22,#76b8dd12);color:#f1faff;
+ border-color:#b5e4ff42;box-shadow:inset 0 1px #d7f2ff14;
+}
+#returnStandard{justify-content:flex-start;width:100%;padding-left:5px;margin-bottom:4px;color:#bce3fa}
+#recommended{
+ display:flex;align-items:center;justify-content:space-between;width:100%;min-height:33px;
+ font-size:10px;letter-spacing:.083em;text-align:left;font-weight:540;
+ padding:5px 7px 5px 8px;color:#b8cede;border-radius:6px;
+ border:1px solid #b8deff23;background:#7bbfff05;transition:background-color .18s,color .18s;
+}
+#recommended svg{width:18px;height:18px;transition:transform .24s var(--ease)}
+#recommended[aria-expanded=true] svg{transform:rotate(180deg)}
+#type:not([hidden]){animation:arrive .17s var(--ease) both}
+#brushPanel{padding-bottom:2px}
+.brush-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:16px 1px 10px}
+.brush-heading h3{font-size:13px;font-weight:540;margin:0;letter-spacing:-.012em}
+#nuclei{display:flex;align-items:center;gap:8px;font-size:10px;color:#b9cbdc;font-variant-numeric:tabular-nums}
+.nuclei-lights{display:flex;gap:4px}
+.nuclei-lights i{display:block;width:6px;height:6px;border:1px solid #a4cae14d;border-radius:50%;transition:background-color .23s,box-shadow .23s}
+.nuclei-lights .lit{border-color:#dcf4ff;background:#cbefff;box-shadow:0 0 7px #80d3ffb8}
+#brushes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#brushes button{
+ color:#c5d8e9;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ height:67px;gap:5px;border:1px solid #b2dcff16;background-color:#c4e4ff03;border-radius:8px;
+ transition:border-color .18s,background-color .18s,color .18s;
+}
+#brushes [value="0"],.app[data-brush="0"]{--mist:#a1d7ff;--fog:#6cbeff21}
+#brushes [value="1"],.app[data-brush="1"]{--mist:#e3bdfb;--fog:#d99cf920}
+#brushes [value="2"],.app[data-brush="2"]{--mist:#ffd2a7;--fog:#ffba8020}
+#brushes button[aria-pressed=true]{
+ color:white;border-color:color-mix(in srgb,var(--mist) 47%,transparent);
+ background:linear-gradient(160deg,var(--fog),#b1dcff03);box-shadow:inset 0 1px #dcf2ff1c;
+}
+#brushes button:hover{background-color:#c5e5ff0a;border-color:#bdeaff42}
+#brushes svg{color:var(--mist);width:39px;height:25px;stroke-width:1.3;transition:transform .23s var(--ease);filter:drop-shadow(0 0 6px var(--mist))}
+#brushes button:hover svg{transform:translateY(-1.5px)}
+#brushRanges{margin-top:15px}
+#brushRanges .range{margin-bottom:9px}
+#brushRanges .range:last-child{margin-bottom:0}
+#brushRanges output{color:#cce6fa;text-align:right;font-size:11px;border:none;background:transparent;font-variant-numeric:tabular-nums}
+.depth-keys{display:flex;justify-content:space-between;align-items:center}
+.depth-keys button{font-size:10px;border-radius:4px;padding:2px 3px;color:#96aabe}
+.depth-keys button.current{color:#e4f7ff}
+#brushNote{margin:12px 0 0;padding:10px 1px 1px;border-top:1px solid #b1d9ff1e;font-size:11px;color:#aac0d5;line-height:1.45;min-height:44px}
+#brushCursor{
+ position:absolute;pointer-events:none;left:0;top:0;contain:layout style;
+ width:var(--diameter);height:var(--diameter);
+ color:var(--mist);will-change:transform;border-radius:50%;
+}
+#brushCursor svg{display:block;width:100%;height:100%}
+#brushCursor circle{vector-effect:non-scaling-stroke}
+#brushCursor .guide{stroke-width:1px;opacity:.48;stroke-dasharray:5 3}
+#brushCursor .charge{stroke-width:1.6px;stroke-dasharray:100;stroke-dashoffset:var(--progress,100);opacity:.98}
+#brushCursor::after{content:"";position:absolute;inset:50% auto auto 50%;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px currentColor;transform:translate(-50%,-50%)}
+.app.brushing canvas:not(.orbiting){cursor:none}
+.app.depositing .scene-copy,.app.depositing .brush-dock{opacity:.18}
+.app.depositing .brush-dock{pointer-events:none}
+.app.depositing #brushCursor .guide{opacity:.28}
+.app.depositing #brushCursor::after{opacity:.45}
+.scene-copy p{max-width:310px}
+@media(min-width:1650px){
+ :root{--panel:329px}
+ .brush-dock{top:207px}
+ #brushes button{height:72px;font-size:12px}
+ .brush-heading h3{font-size:14px}
+ .brush-dock button,#brushNote{font-size:12px}
+}
+@media(max-width:1100px){
+ :root{--panel:276px}
+ .brush-dock{top:164px}
+ .brush-heading h3{font-size:12px}
+ .brush-dock button{padding:5px 7px}
+}
+@media(max-height:620px) and (min-width:651px){
+ .scene-copy .overline{display:none}
+ .brush-dock{top:140px}
+ #brushes button{height:53px}
+ .brush-heading{margin:10px 0 6px}
+ #brushRanges .range{margin-bottom:3px}
+}
+@media(max-width:760px) and (min-width:651px){
+ .camera-tools{bottom:71px;left:23%}
+}
+@media(max-width:650px){
+ .brush-dock{top:123px;padding:2px;gap:1px}
+ .brush-dock button{min-height:28px;font-size:10px;padding:4px 6px}
+ .brush-dock svg{width:14px;height:14px}
+ .scene-copy .overline{display:none}
+ .scene-copy h1{margin:0 0 4px;font-size:26px}
+ .scene-copy p{font-size:10px}
+ #brushes button{height:47px;flex-direction:row;gap:4px;font-size:10px}
+ #brushes svg{width:24px}
+ #brushRanges{margin-top:8px}
+ #brushRanges .range{margin-bottom:3px}
+ .brush-heading{margin:9px 0 6px}
+ .camera-tools{left:auto;right:var(--edge);transform:none}
+ .app.panel-hidden .camera-tools{left:auto}
+ .top-actions .text-button{padding:5px}
+}
+@media(max-width:410px){
+ .transport{gap:1px}
+ .bottom-actions{gap:0}
+ .bottom-actions #panelToggle{padding:4px}
+ .bottom-actions .export-button{min-width:74px;padding:7px 5px;gap:1px}
+ .mode button{padding:5px 4px}
+ .pause-button{width:23px;min-height:25px}
+ .types button{flex-direction:column;height:52px}
+}
+@media(prefers-reduced-motion:reduce){.app.depositing .scene-copy,.app.depositing .brush-dock{opacity:1}}
+
+/* The dotted orbit marks a saturated physical field, not added mass. */
+#brushCursor.limited .charge{stroke-dasharray:38 12 38 12;stroke-dashoffset:0}
+@media(prefers-reduced-motion:no-preference){
+ #brushCursor.moving .charge{transition:stroke-dasharray .28s ease,stroke-dashoffset .28s ease}
+ #brushCursor.limited.moving .charge{transform-origin:50% 50%;animation:rd03-limited 3.2s linear infinite}
+}
+@media(prefers-reduced-motion:reduce){#brushCursor .charge{animation:none;transition:none}}
+@keyframes rd03-limited{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
