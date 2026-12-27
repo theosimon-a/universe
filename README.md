@@ -74,3 +74,5 @@ permission notice.
 
 The SCAR CORP emblem is separate branding artwork; see
 [BRANDING.md](BRANDING.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Official website: [scarcorp.com.br](https://scarcorp.com.br/)
